@@ -344,7 +344,8 @@ def readWaymoInfo(path, white_background, eval,
     OPENCV2DATASET = np.array(
         [[0, 0, 1, 0], [-1, 0, 0, 0], [0, -1, 0, 0], [0, 0, 0, 1]]
     )
-    load_size = [640, 960]
+    # load_size = [640, 960]
+    load_size = [320, 480]
     # modified from emer-nerf
     data_root = path
 
@@ -352,6 +353,7 @@ def readWaymoInfo(path, white_background, eval,
     
     num_seqs = len(os.listdir(image_folder))/5
 
+    data_split_path = './data/waymo_splits/dynamic32.txt'
     if "dynamic" in path:
         data_split_path = './data/waymo_splits/dynamic32.txt'  # 将此处替换为你的文件路径
     elif "static" in path:

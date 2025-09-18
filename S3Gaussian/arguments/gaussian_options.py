@@ -115,13 +115,13 @@ class BaseOptions(object):
         self.pruning_from_iter = 500
         self.densify_from_iter = 500
         self.densify_until_iter = 15000
-        self.densify_grad_threshold_coarse = 0.0002
-        self.densify_grad_threshold_fine_init = 0.0002
-        self.densify_grad_threshold_after = 0.0002
+        self.densify_grad_threshold_coarse = 0.0001
+        self.densify_grad_threshold_fine_init = 0.0001
+        self.densify_grad_threshold_after = 0.0001
 
-        self.opacity_threshold_coarse = 0.005
-        self.opacity_threshold_fine_init = 0.005
-        self.opacity_threshold_fine_after = 0.005
+        self.opacity_threshold_coarse = 0.02
+        self.opacity_threshold_fine_init = 0.02
+        self.opacity_threshold_fine_after = 0.02
         self.reset_opacity_ratio = 0.
 
         # gaussian embedding
@@ -194,4 +194,9 @@ class BaseOptions(object):
         self.direct_add_dshs=True
         self.combine_dynamic_static=False
         self.freeze_static = False
+        
+        self.use_perception_metric = False
+        self.use_obj_loss = False
+        self.lambda_perception = 0.1
+        self.lambda_bbox = 0.3
 

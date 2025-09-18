@@ -13,7 +13,7 @@ import os
 import random
 import torch
 from random import randint
-from utils.loss_utils import l1_loss, ssim, l2_loss, compute_depth
+from utils.loss_utils import l1_loss, ssim, l2_loss, compute_depth, YOLOCIoUPerceptionLoss, BBoxSSIMLoss
 from gaussian_renderer import render
 from scene import Scene, GaussianModel
 from tqdm import tqdm
@@ -181,6 +181,9 @@ def scene_reconstruction(args: BaseOptions, gaussians: GaussianModel, scene: Sce
     bg_color = [1, 1, 1] if args.white_background else [0, 0, 0]
     background = torch.tensor(bg_color, dtype=torch.float32, device="cuda")
 
+    PerceptionLoss = YOLOCIoUPerceptionLoss(source_path=args.source_path) if args.use_perception_metric else None
+    ObjectQualityLoss = BBoxSSIMLoss(source_path=args.source_path) if args.use_obj_loss else None
+
     prev_num_pts = 0
     viewpoint_stack = None
     for iteration in progress_bar:
@@ -344,6 +347,13 @@ def scene_reconstruction(args: BaseOptions, gaussians: GaussianModel, scene: Sce
                 opacity_sparse_loss = -1 * (log_opacity + log_one_minus_opacity)[visibility_filter].mean()
                 opacity_sparse_loss = opacity_sparse_loss * args.lambda_opacity_sparse
                 loss += opacity_sparse_loss
+            
+            if args.use_perception_metric:
+                loss_perception = PerceptionLoss.get_perception_loss(image, frame_name=viewpoint_cam.image_name) * args.lambda_perception
+                loss += loss_perception
+            if args.use_obj_loss:
+                loss_bbox = ObjectQualityLoss.get_bbox_ssim_loss(image, gt_image, frame_name=viewpoint_cam.image_name) * args.lambda_bbox
+                loss += loss_bbox
 
         depth_loss = 0.0 * loss
         if args.lambda_depth != 0:
