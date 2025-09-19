@@ -108,21 +108,21 @@ class BaseOptions(object):
         self.time_smoothness_weight = 0.0
         self.l1_time_planes = 0.0001
         # densify
-        self.percent_dense = 0.02
-        self.densification_interval = 200   # 100
-        self.opacity_reset_interval = 500
-        self.pruning_interval = 200
+        self.percent_dense = 0.015
+        self.densification_interval = 100   # 100
+        self.opacity_reset_interval = 1000
+        self.pruning_interval = 100
         self.pruning_from_iter = 500
         self.densify_from_iter = 500
         self.densify_until_iter = 15000
-        self.densify_grad_threshold_coarse = 0.0005
-        self.densify_grad_threshold_fine_init = 0.005
-        self.densify_grad_threshold_after = 0.0005
+        self.densify_grad_threshold_coarse = 0.0002
+        self.densify_grad_threshold_fine_init = 0.002
+        self.densify_grad_threshold_after = 0.0002
 
-        self.opacity_threshold_coarse = 0.03
-        self.opacity_threshold_fine_init = 0.03
-        self.opacity_threshold_fine_after = 0.03
-        self.reset_opacity_ratio = 0.01
+        self.opacity_threshold_coarse = 0.02
+        self.opacity_threshold_fine_init = 0.02
+        self.opacity_threshold_fine_after = 0.02
+        self.reset_opacity_ratio = 0.005
 
         # gaussian embedding
         self.net_width = 64
