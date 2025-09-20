@@ -347,6 +347,6 @@ render:
 # ------------- logging ------------ #
 logging:
   vis_freq: 2000 # how often to visualize training stats
-  print_freq: 500 # how often to print training stats
+  print_freq: 200 # how often to print training stats
   saveckpt_freq: 15000 # how often to save checkpoints
   save_seperate_video: True # whether to save seperate videos for each scene

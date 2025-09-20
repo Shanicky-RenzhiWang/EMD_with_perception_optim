@@ -19,6 +19,8 @@ from datasets.driving_dataset import DrivingDataset
 logger = logging.getLogger()
 current_time = time.strftime("%Y_%m-%d_%H-%M_%S", time.localtime())
 
+from pathlib import Path
+
 def set_seeds(seed=31):
     """
     Fix random seeds.
@@ -138,6 +140,8 @@ def main(args):
         logger.info(
             f"Training from scratch, initializing gaussians from dataset, starting at step {trainer.step}"
         )
+        
+    trainer.init_extra_losses()
     
     if args.enable_viewer:
         # a simple viewer for background visualization
@@ -246,7 +250,7 @@ def main(args):
         
         # get data
         train_step_camera_downscale = trainer._get_downscale_factor()
-        image_infos, cam_infos = dataset.train_image_set.next(train_step_camera_downscale)
+        image_infos, cam_infos, frame_name = dataset.train_image_set.next(train_step_camera_downscale)
         for k, v in image_infos.items():
             if isinstance(v, torch.Tensor):
                 image_infos[k] = v.cuda(non_blocking=True)
@@ -262,6 +266,7 @@ def main(args):
             outputs=outputs,
             image_infos=image_infos,
             cam_infos=cam_infos,
+            frame_name=frame_name
         )
         # check nan or inf
         for k, v in loss_dict.items():

@@ -18,6 +18,8 @@ from torchmetrics.image.lpip import LearnedPerceptualImagePatchSimilarity
 
 from models.gaussians.basics import *
 
+from models.losses import YOLOCIoUPerceptionLoss, BBoxSSIMLoss  
+
 logger = logging.getLogger()
 
 class GSModelType(IntEnum):
@@ -170,6 +172,15 @@ class BasicTrainer(nn.Module):
     
     def _init_models(self) -> None:
         raise NotImplementedError("Please implement the _init_models function")
+    
+    def init_extra_losses(self):
+        if self.losses_dict.get("perception", None) is not None:
+            assert self.data_path is not None, "data_path is required for perception loss"
+            self.perception_loss_fn = YOLOCIoUPerceptionLoss(self.data_path)
+            
+        if self.losses_dict.get("bbox", None) is not None:
+            assert self.data_path is not None, "data_path is required for bbox loss"
+            self.bbox_loss_fn = BBoxSSIMLoss(self.data_path)
     
     def initialize_optimizer(self) -> None:
         # get param groups first
@@ -519,7 +530,8 @@ class BasicTrainer(nn.Module):
         self,
         outputs: Dict[str, torch.Tensor],
         image_infos: Dict[str, torch.Tensor],
-        cam_infos: Dict[str, torch.Tensor]
+        cam_infos: Dict[str, torch.Tensor],
+        frame_name = None
     ) -> Dict[str, torch.Tensor]:
         # calculate loss
         loss_dict = {}
@@ -611,6 +623,33 @@ class BasicTrainer(nn.Module):
                     loss_dict.update({
                         "vehicle_region_rgb_loss": weight_factor * Ll1,
                     })
+                    
+        perception_losses = self.losses_dict.get("perception", None)
+        if perception_losses is not None:
+            rec_image = predicted_rgb
+            gt_image = gt_rgb
+            target_h, target_w = 320, 480
+
+            # [H,W,3] -> [1,3,H,W]
+            rec_image = rec_image.permute(2, 0, 1).unsqueeze(0)
+            gt_image = gt_image.permute(2, 0, 1).unsqueeze(0)
+
+            # resize
+            rec_image = F.interpolate(rec_image, size=(target_h, target_w), mode='bilinear', align_corners=False)
+            gt_image = F.interpolate(gt_image, size=(target_h, target_w), mode='bilinear', align_corners=False)
+
+            perception_loss = self.perception_loss_fn.get_perception_loss(rec_image,frame_name) * perception_losses.get("w", 1.0)
+            loss_dict.update({"perception_loss": perception_loss})
+        
+        bbox_losses = self.losses_dict.get("bbox", None)
+        if bbox_losses is not None:
+            rec_image = predicted_rgb
+            gt_image = gt_rgb
+            rec_image = rec_image.permute(2, 0, 1).unsqueeze(0)
+            gt_image = gt_image.permute(2, 0, 1).unsqueeze(0)
+            
+            bbox_loss = self.bbox_loss_fn.get_bbox_ssim_loss(rec_image, gt_image, frame_name) * bbox_losses.get("w", 1.0)
+            loss_dict.update({"bbox_loss": bbox_loss})
             
         # compute gaussian reg loss
         for class_name in self.gaussian_classes.keys():

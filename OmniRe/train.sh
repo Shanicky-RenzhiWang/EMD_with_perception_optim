@@ -7,6 +7,7 @@ project="waymo_examples"
 expname="scene_${in_scene_no}-${timestamp}"
 scene_idx=${in_scene_no}
 
+
 declare -A start_timesteps
 declare -A end_timesteps
 
@@ -35,13 +36,28 @@ end_timesteps=(
 start_timestep=${start_timesteps[$scene_idx]}
 end_timestep=${end_timesteps[$scene_idx]}
 
+
+config_name="omnire"
+
+for arg in "${@:3}"; do
+    if [[ "$arg" == "--use_perception_metric" || "$arg" == "--use_obj_loss" ]]; then
+        OPTIONAL_ARGS+=("$arg")
+        if [[ "$arg" == "--use_perception_metric" ]]; then
+            config_name="omnire_iou"
+            output_root="${output_root}_perception"
+        else
+            config_name="omnire_bbox"
+            output_root="${output_root}_obj"
+        fi
+    fi
+done
+
 export CUDA_VISIBLE_DEVICES=$1
 python tools/train.py \
-    --config_file configs/paper_legacy/omnire.yaml \
+    --config_file configs/paper_legacy/${config_name}.yaml \
     --output_root ${output_root} \
     --project ${project} \
     --run_name ${expname} \
-    dataset=waymo/3cams_examples \
     data.scene_idx=${scene_idx} \
     data.start_timestep=${start_timestep} \
     data.end_timestep=${end_timestep}

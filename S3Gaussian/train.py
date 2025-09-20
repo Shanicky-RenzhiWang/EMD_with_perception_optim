@@ -349,7 +349,7 @@ def scene_reconstruction(args: BaseOptions, gaussians: GaussianModel, scene: Sce
                 loss += opacity_sparse_loss
             
             if args.use_perception_metric:
-                loss_perception = PerceptionLoss.get_perception_loss(image, frame_name=viewpoint_cam.image_name) * args.lambda_perception
+                loss_perception = PerceptionLoss.get_perception_loss(image.unsqueeze(0), frame_name=viewpoint_cam.image_name) * args.lambda_perception
                 loss += loss_perception
             if args.use_obj_loss:
                 loss_bbox = ObjectQualityLoss.get_bbox_ssim_loss(image, gt_image, frame_name=viewpoint_cam.image_name) * args.lambda_bbox
